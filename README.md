@@ -68,3 +68,46 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory samples/logs
 
 **Этот файл — твой.** Опиши здесь, что получилось, как это запускать и какие
 решения ты принял. Обновление README входит в чеклист каждого merge request'а.
+
+# Проект 3. Incident Radar
+
+CLI-утилита для потокового анализа и сбора статистики по логам веб-сервера NGINX.
+
+---
+
+## Что сделано в MR1
+
+- **CLI-интерфейс (Picocli)**:
+    - Обязательный `--path` (`-p`): путь к файлу, glob-маска или URL (`http://`, `https://`)[cite: 8].
+    - Формат отчёта `--output-format` (`-f`): `markdown` (по умолчанию) или `json`[cite: 8].
+    - Путь к отчёту `--output-path` (`-o`)[cite: 8].
+    - Границы периода `--from` и `--to` в формате ISO-8601[cite: 8].
+- **Источники логов (`LogSource`)**:
+    - `LocalFileLogSource` — чтение локальных файлов с расширениями `.log` и `.txt`[cite: 8].
+    - `HttpLogSource` — чтение логов по HTTP/HTTPS через `HttpClient` и `BodyHandlers.ofInputStream()`[cite: 8].
+    - `LogSourceResolver` — маршрутизация переданной строки и рекурсивный обход каталогов по glob-маскам с вычислением базовой директории[cite: 8].
+- **Потоковая обработка**:
+    - Чтение строк идёт последовательно через `BufferedReader` без выгрузки файлов целиком в память ($O(1)$ RAM)[cite: 8].
+- **Валидация и коды возврата**:
+    - Exit code `0` — успешный запуск[cite: 8].
+    - Exit code `2` — пропущен `--path`, файл не найден, ошибка 404 по URL, пустая glob-маска, неверный формат отчёта, несовпадение расширения файла отчёта или инверсия дат (`from >= to`)[cite: 8, 9].
+- **Тесты**:
+    - Активированы все обязательные тесты в `mandatory/mr1/CliValidationTest` и `mandatory/mr1/LogSourceTest`[cite: 9].
+
+---
+
+## Запуск и проверка
+
+```bash
+# Форматирование по кодстайлу
+./gradlew spotlessApply
+
+# Проверка сборки, тестов и линтеров (Checkstyle, Error Prone, NullAway)
+./gradlew check
+
+# Примеры запуска программы
+./gradlew run --args="--path samples/logs/access-2025-03-01.log"
+./gradlew run --args="--path 'samples/logs/**/*.log' --output-format markdown"
+./gradlew run --args="--path [http://127.0.0.1:8000/access.log](http://127.0.0.1:8000/access.log) --output-format json --output-path report.json"
+```
+[cite: 8, 9]
