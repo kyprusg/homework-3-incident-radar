@@ -16,38 +16,44 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-import java.util.concurrent.Callable;
-
-@Command(
-    name = "incident-radar",
-    mixinStandardHelpOptions = true,
-    description = "CLI-утилита для анализа NGINX-логов."
-)
-/** Точка входа в Incident Radar. */
+@Command(name = "incident-radar", mixinStandardHelpOptions = true, description = "CLI-утилита для анализа NGINX-логов.")
+/* Точка входа в Incident Radar. */
 public final class Main implements Callable<Integer> {
 
     private static final Logger LOG = LoggerFactory.getLogger(Main.class);
 
-
-    @Option(names = {"--path", "-p"}, required = true, description = "Файл, glob-маска или URL")
+    @Option(
+            names = {"--path", "-p"},
+            required = true,
+            description = "Файл, glob-маска или URL")
     private @Nullable String path;
 
-    @Option(names = {"--output-format", "-f"}, description = "Формат отчёта: json или markdown")
+    @Option(
+            names = {"--output-format", "-f"},
+            description = "Формат отчёта: json или markdown")
     private @Nullable String outputFormatRaw;
 
-    @Option(names = {"--output-path", "-o"}, description = "Путь к файлу отчёта")
+    @Option(
+            names = {"--output-path", "-o"},
+            description = "Путь к файлу отчёта")
     private @Nullable Path outputPath;
 
-    @Option(names = {"--from"}, description = "Начало периода (включительно)")
+    @Option(
+            names = {"--from"},
+            description = "Начало периода (включительно)")
     private @Nullable String from;
 
-    @Option(names = {"--to"}, description = "Конец периода (включительно)")
+    @Option(
+            names = {"--to"},
+            description = "Конец периода (включительно)")
     private @Nullable String to;
+
     private Main() {}
 
     @Override
     public Integer call() throws Exception {
-        OutputFormat format = OutputFormat.fromString(outputFormatRaw);
+        OutputFormat format =
+                outputFormatRaw == null ? OutputFormat.MARKDOWN : OutputFormat.fromString(outputFormatRaw);
         CliValidator.validateDateRange(from, to);
         CliValidator.validateOutputExtension(outputPath, format);
 
@@ -66,22 +72,20 @@ public final class Main implements Callable<Integer> {
         return 0;
     }
 
-    /**
-     * Точка вызова CLI, возвращающая код завершения (для тестов и запуска).
-     */
+    /** Точка вызова CLI, возвращающая код завершения (для тестов и запуска). */
     public static int run(String... args) {
         LOG.debug("Аргументы запуска: {}", String.join(" ", args));
 
         return new CommandLine(new Main())
-            .setExecutionExceptionHandler((ex, cmd, parseResult) -> {//перехватывает исключения из call()
-                if (ex instanceof CliValidationException) {
-                    LOG.error("Ошибка валидации параметров CLI: {}", ex.getMessage());
-                    return 2;
-                }
-                LOG.error("Внутренняя непредвиденная ошибка приложения", ex);
-                return 1;
-            })
-            .execute(args);
+                .setExecutionExceptionHandler((ex, cmd, parseResult) -> { // перехватывает исключения из call()
+                    if (ex instanceof CliValidationException) {
+                        LOG.error("Ошибка валидации параметров CLI: {}", ex.getMessage());
+                        return 2;
+                    }
+                    LOG.error("Внутренняя непредвиденная ошибка приложения", ex);
+                    return 1;
+                })
+                .execute(args);
     }
 
     public static void main(String[] args) {

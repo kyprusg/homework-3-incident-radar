@@ -11,9 +11,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Источник логов по протоколам HTTP/HTTPS
- */
+/** Источник логов по протоколам HTTP/HTTPS */
 public final class HttpLogSource implements LogSource {
 
     private static final int HTTP_OK = 200;
@@ -35,13 +33,11 @@ public final class HttpLogSource implements LogSource {
     public BufferedReader openReader() throws IOException {
         HttpRequest request = HttpRequest.newBuilder().uri(uri).GET().build();
         try {
-            HttpResponse<InputStream> response =
-                client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
 
             if (response.statusCode() != HTTP_OK) {
                 throw new CliValidationException(
-                    String.format("URL '%s' вернул статус ошибки: %d", uri, response.statusCode())
-                );
+                        String.format("URL '%s' вернул статус ошибки: %d", uri, response.statusCode()));
             }
             return new BufferedReader(new InputStreamReader(response.body(), StandardCharsets.UTF_8));
         } catch (InterruptedException e) {

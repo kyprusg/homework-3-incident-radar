@@ -7,9 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Источник логов из локальной файловой системы
- */
+/** Источник логов из локальной файловой системы */
 public final class LocalFileLogSource implements LogSource {
 
     private final Path path;
@@ -31,8 +29,7 @@ public final class LocalFileLogSource implements LogSource {
     }
 
     @Override
-
     public BufferedReader openReader() throws IOException {
-        return Files.newBufferedReader(path, StandardCharsets.UTF_8);//открывает поток чтение файла ОС
+        return Files.newBufferedReader(path, StandardCharsets.UTF_8); // открывает поток чтение файла ОС
     }
 }
