@@ -1,5 +1,6 @@
 package academy.incidentradar;
 
+import academy.incidentradar.analysis.LogAnalyzer;
 import academy.incidentradar.cli.CliValidator;
 import academy.incidentradar.cli.OutputFormat;
 import academy.incidentradar.exception.CliValidationException;
@@ -50,25 +51,18 @@ public final class Main implements Callable<Integer> {
 
     private Main() {}
 
+    // Picocli вызывает этот метод после разбора аргументов. Здесь запускается анализ.
     @Override
     public Integer call() throws Exception {
         OutputFormat format =
-                outputFormatRaw == null ? OutputFormat.MARKDOWN : OutputFormat.fromString(outputFormatRaw);
-        CliValidator.validateDateRange(from, to);
+            outputFormatRaw == null ? OutputFormat.MARKDOWN : OutputFormat.fromString(outputFormatRaw);
+        var dates = CliValidator.parseDateRange(from, to);
         CliValidator.validateOutputExtension(outputPath, format);
 
         List<LogSource> sources = LogSourceResolver.resolve(path);
 
-        long totalLines = 0;
-        for (LogSource source : sources) {
-            try (BufferedReader reader = source.openReader()) {
-                while (reader.readLine() != null) {
-                    totalLines++;
-                }
-            }
-        }
-
-        LOG.info("Успешно обработано источников: {}, строк: {}", sources.size(), totalLines);
+        var statistics = LogAnalyzer.analyze(sources, dates);
+        LOG.info("Успешно обработано источников: {}, запросов: {}", sources.size(), statistics.totalRequestsCount());
         return 0;
     }
 
@@ -77,17 +71,18 @@ public final class Main implements Callable<Integer> {
         LOG.debug("Аргументы запуска: {}", String.join(" ", args));
 
         return new CommandLine(new Main())
-                .setExecutionExceptionHandler((ex, cmd, parseResult) -> { // перехватывает исключения из call()
-                    if (ex instanceof CliValidationException) {
-                        LOG.error("Ошибка валидации параметров CLI: {}", ex.getMessage());
-                        return 2;
-                    }
-                    LOG.error("Внутренняя непредвиденная ошибка приложения", ex);
-                    return 1;
-                })
-                .execute(args);
+            .setExecutionExceptionHandler((ex, cmd, parseResult) -> { // перехватывает исключения из call()
+                if (ex instanceof CliValidationException) {
+                    LOG.error("Ошибка валидации параметров CLI: {}", ex.getMessage());
+                    return 2;
+                }
+                LOG.error("Внутренняя непредвиденная ошибка приложения", ex);
+                return 1;
+            })
+            .execute(args);
     }
 
+    // Передаёт операционной системе код ошибки при запуске из терминала.
     public static void main(String[] args) {
         int exitCode = run(args);
         if (exitCode != 0) {
