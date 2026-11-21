@@ -7,7 +7,7 @@
     <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
         <target>System.err</target>
         <encoder>
-            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{24} - %msg%n</pattern>
+            <pattern>%d{HH:mm:ss.SSS} %logger{24} - %level: %msg%n</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>

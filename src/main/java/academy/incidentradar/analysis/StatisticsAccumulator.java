@@ -12,8 +12,8 @@ final class StatisticsAccumulator {
     private static final int TOP_LIMIT = 10;
     private static final int AVERAGE_SCALE = 2;
     private static final int ONE_TWENTIETH = 20;
-    private static final Comparator<Map.Entry<String, Long>> RESOURCE_ORDER =
-        Map.Entry.<String, Long>comparingByValue(Comparator.reverseOrder())
+    private static final Comparator<Map.Entry<String, Long>> RESOURCE_ORDER = Map.Entry.<String, Long>comparingByValue(
+                    Comparator.reverseOrder())
             .thenComparing(Map.Entry.comparingByKey());
 
     private final Map<Integer, Long> codes = new HashMap<>();
@@ -34,10 +34,10 @@ final class StatisticsAccumulator {
     // Берёт десять самых частых ресурсов и собирает итог по всем запросам.
     LogStatistics snapshot() {
         var top = resources.entrySet().stream()
-            .sorted(RESOURCE_ORDER)
-            .limit(TOP_LIMIT)
-            .map(entry -> new LogStatistics.ResourceCount(entry.getKey(), entry.getValue()))
-            .toList();
+                .sorted(RESOURCE_ORDER)
+                .limit(TOP_LIMIT)
+                .map(entry -> new LogStatistics.ResourceCount(entry.getKey(), entry.getValue()))
+                .toList();
         return new LogStatistics(total, codes, top, responseSize());
     }
 

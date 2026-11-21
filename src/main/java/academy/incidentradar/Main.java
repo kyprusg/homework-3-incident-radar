@@ -6,7 +6,6 @@ import academy.incidentradar.cli.OutputFormat;
 import academy.incidentradar.exception.CliValidationException;
 import academy.incidentradar.source.LogSource;
 import academy.incidentradar.source.LogSourceResolver;
-import java.io.BufferedReader;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -55,7 +54,7 @@ public final class Main implements Callable<Integer> {
     @Override
     public Integer call() throws Exception {
         OutputFormat format =
-            outputFormatRaw == null ? OutputFormat.MARKDOWN : OutputFormat.fromString(outputFormatRaw);
+                outputFormatRaw == null ? OutputFormat.MARKDOWN : OutputFormat.fromString(outputFormatRaw);
         var dates = CliValidator.parseDateRange(from, to);
         CliValidator.validateOutputExtension(outputPath, format);
 
@@ -71,15 +70,15 @@ public final class Main implements Callable<Integer> {
         LOG.debug("Аргументы запуска: {}", String.join(" ", args));
 
         return new CommandLine(new Main())
-            .setExecutionExceptionHandler((ex, cmd, parseResult) -> { // перехватывает исключения из call()
-                if (ex instanceof CliValidationException) {
-                    LOG.error("Ошибка валидации параметров CLI: {}", ex.getMessage());
-                    return 2;
-                }
-                LOG.error("Внутренняя непредвиденная ошибка приложения", ex);
-                return 1;
-            })
-            .execute(args);
+                .setExecutionExceptionHandler((ex, cmd, parseResult) -> { // перехватывает исключения из call()
+                    if (ex instanceof CliValidationException) {
+                        LOG.error("Ошибка валидации параметров CLI: {}", ex.getMessage());
+                        return 2;
+                    }
+                    LOG.error("Внутренняя непредвиденная ошибка приложения", ex);
+                    return 1;
+                })
+                .execute(args);
     }
 
     // Передаёт операционной системе код ошибки при запуске из терминала.

@@ -6,10 +6,10 @@ import java.util.Map;
 
 /** Результат анализа, который можно передать слою отчётов. */
 public record LogStatistics(
-    long totalRequestsCount,
-    Map<Integer, Long> responseCodes,
-    List<ResourceCount> resources,
-    ResponseSize responseSizeInBytes) {
+        long totalRequestsCount,
+        Map<Integer, Long> responseCodes,
+        List<ResourceCount> resources,
+        ResponseSize responseSizeInBytes) {
 
     public LogStatistics {
         responseCodes = Map.copyOf(responseCodes);
