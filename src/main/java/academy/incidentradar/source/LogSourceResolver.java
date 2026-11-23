@@ -65,14 +65,14 @@ public final class LogSourceResolver {
 
         try (Stream<Path> stream = Files.walk(baseDir)) {
             stream.filter(Files::isRegularFile)
-                .filter(p -> {
-                    String name = p.getFileName().toString();
-                    return name.endsWith(".log") || name.endsWith(".txt");
-                })
-                .filter(p -> matcher.matches(p) || matcher.matches(baseDir.relativize(p)))
-                .sorted()
-                .forEach(p ->
-                    sources.add(new LocalFileLogSource(p))); // оборачиваем каждый путь в LocalFileLogSource
+                    .filter(p -> {
+                        String name = p.getFileName().toString();
+                        return name.endsWith(".log") || name.endsWith(".txt");
+                    })
+                    .filter(p -> matcher.matches(p) || matcher.matches(baseDir.relativize(p)))
+                    .sorted()
+                    .forEach(p ->
+                            sources.add(new LocalFileLogSource(p))); // оборачиваем каждый путь в LocalFileLogSource
         } catch (IOException e) {
             throw new CliValidationException("Ошибка обхода файловой системы по маске: " + globPattern, e);
         }

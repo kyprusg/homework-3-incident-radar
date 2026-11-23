@@ -16,16 +16,16 @@ public final class ReportWriter {
 
     public static void write(Path path, OutputFormat format, ReportData report) throws IOException {
         String content =
-            switch (format) {
-                case JSON -> JsonReportFormatter.format(report);
-                case MARKDOWN -> MarkdownReportFormatter.format(report);
-            };
+                switch (format) {
+                    case JSON -> JsonReportFormatter.format(report);
+                    case MARKDOWN -> MarkdownReportFormatter.format(report);
+                };
 
         // CREATE_NEW проверяет существование и создаёт файл одной операцией.
         // Отдельная проверка в CLI даёт раннюю ошибку, если файл уже существует.
         boolean created = false;
         try (var writer = Files.newBufferedWriter(
-            path, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+                path, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
             created = true;
             writer.write(content);
         } catch (FileAlreadyExistsException e) {

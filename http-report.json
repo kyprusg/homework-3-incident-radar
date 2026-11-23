@@ -1,0 +1,71 @@
+{
+  "files" : [ "http://127.0.0.1:8000/access-2025-03-01.log" ],
+  "totalRequestsCount" : 1500,
+  "responseSizeInBytes" : {
+    "average" : 2385.76,
+    "max" : 7734,
+    "p95" : 5657
+  },
+  "resources" : [ {
+    "resource" : "/api/v1/accounts",
+    "count" : 289
+  }, {
+    "resource" : "/api/v1/cards",
+    "count" : 233
+  }, {
+    "resource" : "/api/v1/payments",
+    "count" : 201
+  }, {
+    "resource" : "/api/v1/transfers",
+    "count" : 164
+  }, {
+    "resource" : "/downloads/product_1",
+    "count" : 108
+  }, {
+    "resource" : "/downloads/product_2",
+    "count" : 107
+  }, {
+    "resource" : "/health",
+    "count" : 86
+  }, {
+    "resource" : "/api/v1/statements",
+    "count" : 73
+  }, {
+    "resource" : "/static/app.js",
+    "count" : 50
+  }, {
+    "resource" : "/api/v1/limits",
+    "count" : 48
+  } ],
+  "responseCodes" : [ {
+    "code" : 200,
+    "count" : 907
+  }, {
+    "code" : 301,
+    "count" : 53
+  }, {
+    "code" : 304,
+    "count" : 157
+  }, {
+    "code" : 400,
+    "count" : 51
+  }, {
+    "code" : 401,
+    "count" : 40
+  }, {
+    "code" : 403,
+    "count" : 28
+  }, {
+    "code" : 404,
+    "count" : 127
+  }, {
+    "code" : 429,
+    "count" : 25
+  }, {
+    "code" : 500,
+    "count" : 76
+  }, {
+    "code" : 502,
+    "count" : 36
+  } ]
+}

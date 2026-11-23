@@ -9,11 +9,11 @@ import java.util.Map;
 
 /** Данные, общие для отчётов всех форматов. */
 public record ReportData(
-    List<String> files,
-    long totalRequestsCount,
-    ResponseSize responseSizeInBytes,
-    List<ResourceCount> resources,
-    List<ResponseCode> responseCodes) {
+        List<String> files,
+        long totalRequestsCount,
+        ResponseSize responseSizeInBytes,
+        List<ResourceCount> resources,
+        List<ResponseCode> responseCodes) {
 
     public ReportData {
         files = List.copyOf(files);
@@ -25,15 +25,15 @@ public record ReportData(
     public static ReportData from(List<LogSource> sources, LogStatistics statistics) {
         var files = sources.stream().map(LogSource::name).toList();
         var codes = statistics.responseCodes().entrySet().stream()
-            .sorted(Map.Entry.comparingByKey())
-            .map(entry -> new ResponseCode(entry.getKey(), entry.getValue()))
-            .toList();
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> new ResponseCode(entry.getKey(), entry.getValue()))
+                .toList();
         return new ReportData(
-            files,
-            statistics.totalRequestsCount(),
-            statistics.responseSizeInBytes(),
-            statistics.resources(),
-            codes);
+                files,
+                statistics.totalRequestsCount(),
+                statistics.responseSizeInBytes(),
+                statistics.resources(),
+                codes);
     }
 
     public record ResponseCode(int code, long count) {}
