@@ -78,21 +78,21 @@ CLI-утилита для потокового анализа и сбора ст
 ## Что сделано в MR1
 
 - **CLI-интерфейс (Picocli)**:
-    - Обязательный `--path` (`-p`): путь к файлу, glob-маска или URL (`http://`, `https://`)[cite: 8].
-    - Формат отчёта `--output-format` (`-f`): `markdown` (по умолчанию) или `json`[cite: 8].
-    - Путь к отчёту `--output-path` (`-o`)[cite: 8].
-    - Границы периода `--from` и `--to` в формате ISO-8601[cite: 8].
+    - Обязательный `--path` (`-p`): путь к файлу, glob-маска или URL (`http://`, `https://`)
+    - Формат отчёта `--output-format` (`-f`): `markdown` (по умолчанию) или `json`.
+    - Путь к отчёту `--output-path` (`-o`).
+    - Границы периода `--from` и `--to` в формате ISO-8601.
 - **Источники логов (`LogSource`)**:
-    - `LocalFileLogSource` — чтение локальных файлов с расширениями `.log` и `.txt`[cite: 8].
-    - `HttpLogSource` — чтение логов по HTTP/HTTPS через `HttpClient` и `BodyHandlers.ofInputStream()`[cite: 8].
-    - `LogSourceResolver` — маршрутизация переданной строки и рекурсивный обход каталогов по glob-маскам с вычислением базовой директории[cite: 8].
+    - `LocalFileLogSource` — чтение локальных файлов с расширениями `.log` и `.txt`.
+    - `HttpLogSource` — чтение логов по HTTP/HTTPS через `HttpClient` и `BodyHandlers.ofInputStream()`.
+    - `LogSourceResolver` — маршрутизация переданной строки и рекурсивный обход каталогов по glob-маскам с вычислением базовой директории.
 - **Потоковая обработка**:
-    - Чтение строк идёт последовательно через `BufferedReader` без выгрузки файлов целиком в память ($O(1)$ RAM)[cite: 8].
+    - Чтение строк идёт последовательно через `BufferedReader` без выгрузки файлов целиком в память ($O(1)$ RAM).
 - **Валидация и коды возврата**:
-    - Exit code `0` — успешный запуск[cite: 8].
-    - Exit code `2` — пропущен `--path`, файл не найден, ошибка 404 по URL, пустая glob-маска, неверный формат отчёта, несовпадение расширения файла отчёта или инверсия дат (`from >= to`)[cite: 8, 9].
+    - Exit code `0` — успешный запуск.
+    - Exit code `2` — пропущен `--path`, файл не найден, ошибка 404 по URL, пустая glob-маска, неверный формат отчёта, несовпадение расширения файла отчёта или инверсия дат (`from >= to`).
 - **Тесты**:
-    - Активированы все обязательные тесты в `mandatory/mr1/CliValidationTest` и `mandatory/mr1/LogSourceTest`[cite: 9].
+    - Активированы все обязательные тесты в `mandatory/mr1/CliValidationTest` и `mandatory/mr1/LogSourceTest`.
 
 ---
 
@@ -110,7 +110,7 @@ CLI-утилита для потокового анализа и сбора ст
 ./gradlew run --args="--path 'samples/logs/**/*.log' --output-format markdown"
 ./gradlew run --args="--path [http://127.0.0.1:8000/access.log](http://127.0.0.1:8000/access.log) --output-format json --output-path report.json"
 ```
-[cite: 8, 9]
+
 
 ## Что сделано в MR2
 
@@ -125,8 +125,8 @@ CLI-утилита для потокового анализа и сбора ст
 ### Как проверить MR2
 
 ```powershell
-.\gradlew.bat test --tests 'academy.incidentradar.mandatory.mr2.*'
-.\gradlew.bat run --args='--path samples/logs/malformed.log'
+./gradlew test --tests 'academy.incidentradar.mandatory.mr2.*'
+./gradlew run --args='--path samples/logs/malformed.log'
 ```
 
 Второй запуск должен вывести 6 предупреждений о битых строках и итог `запросов: 7` в stderr. Сохранение отчётов в JSON и Markdown относится к MR3.

@@ -30,7 +30,7 @@ public final class LogSourceResolver {
 
         // 2. Glob-маска
         if (pathPattern.contains("*") || pathPattern.contains("?") || pathPattern.contains("{")) {
-            return resolveGlob(pathPattern);
+            return  resolveGlob(pathPattern);
         }
 
         // 3. Одиночный локальный файл
