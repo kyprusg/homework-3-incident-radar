@@ -4,6 +4,8 @@ import academy.incidentradar.analysis.LogAnalyzer;
 import academy.incidentradar.cli.CliValidator;
 import academy.incidentradar.cli.OutputFormat;
 import academy.incidentradar.exception.CliValidationException;
+import academy.incidentradar.report.ReportData;
+import academy.incidentradar.report.ReportWriter;
 import academy.incidentradar.source.LogSource;
 import academy.incidentradar.source.LogSourceResolver;
 import java.nio.file.Path;
@@ -23,29 +25,29 @@ public final class Main implements Callable<Integer> {
     private static final Logger LOG = LoggerFactory.getLogger(Main.class);
 
     @Option(
-            names = {"--path", "-p"},
-            required = true,
-            description = "Файл, glob-маска или URL")
+        names = {"--path", "-p"},
+        required = true,
+        description = "Файл, glob-маска или URL")
     private @Nullable String path;
 
     @Option(
-            names = {"--output-format", "-f"},
-            description = "Формат отчёта: json или markdown")
+        names = {"--output-format", "-f"},
+        description = "Формат отчёта: json или markdown")
     private @Nullable String outputFormatRaw;
 
     @Option(
-            names = {"--output-path", "-o"},
-            description = "Путь к файлу отчёта")
+        names = {"--output-path", "-o"},
+        description = "Путь к файлу отчёта")
     private @Nullable Path outputPath;
 
     @Option(
-            names = {"--from"},
-            description = "Начало периода (включительно)")
+        names = {"--from"},
+        description = "Начало периода (включительно)")
     private @Nullable String from;
 
     @Option(
-            names = {"--to"},
-            description = "Конец периода (включительно)")
+        names = {"--to"},
+        description = "Конец периода (включительно)")
     private @Nullable String to;
 
     private Main() {}
@@ -53,14 +55,17 @@ public final class Main implements Callable<Integer> {
     // Picocli вызывает этот метод после разбора аргументов. Здесь запускается анализ.
     @Override
     public Integer call() throws Exception {
-        OutputFormat format =
-                outputFormatRaw == null ? OutputFormat.MARKDOWN : OutputFormat.fromString(outputFormatRaw);
+        OutputFormat format = OutputFormat.fromString(outputFormatRaw);
         var dates = CliValidator.parseDateRange(from, to);
-        CliValidator.validateOutputExtension(outputPath, format);
+        var reportPath = outputPath;
+        CliValidator.validateOutputPath(reportPath, format);
 
         List<LogSource> sources = LogSourceResolver.resolve(path);
 
         var statistics = LogAnalyzer.analyze(sources, dates);
+        if (reportPath != null) {
+            ReportWriter.write(reportPath, format, ReportData.from(sources, statistics));
+        }
         LOG.info("Успешно обработано источников: {}, запросов: {}", sources.size(), statistics.totalRequestsCount());
         return 0;
     }
@@ -70,15 +75,15 @@ public final class Main implements Callable<Integer> {
         LOG.debug("Аргументы запуска: {}", String.join(" ", args));
 
         return new CommandLine(new Main())
-                .setExecutionExceptionHandler((ex, cmd, parseResult) -> { // перехватывает исключения из call()
-                    if (ex instanceof CliValidationException) {
-                        LOG.error("Ошибка валидации параметров CLI: {}", ex.getMessage());
-                        return 2;
-                    }
-                    LOG.error("Внутренняя непредвиденная ошибка приложения", ex);
-                    return 1;
-                })
-                .execute(args);
+            .setExecutionExceptionHandler((ex, cmd, parseResult) -> { // перехватывает исключения из call()
+                if (ex instanceof CliValidationException) {
+                    LOG.error("Ошибка валидации параметров CLI: {}", ex.getMessage());
+                    return 2;
+                }
+                LOG.error("Внутренняя непредвиденная ошибка приложения", ex);
+                return 1;
+            })
+            .execute(args);
     }
 
     // Передаёт операционной системе код ошибки при запуске из терминала.

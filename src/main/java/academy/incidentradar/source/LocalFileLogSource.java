@@ -16,6 +16,9 @@ public final class LocalFileLogSource implements LogSource {
         if (!Files.exists(path)) {
             throw new CliValidationException("Файл не существует: " + path);
         }
+        if (!Files.isRegularFile(path)) {
+            throw new CliValidationException("Путь не указывает на обычный файл: " + path);
+        }
         String name = path.getFileName().toString();
         if (!name.endsWith(".log") && !name.endsWith(".txt")) {
             throw new CliValidationException("Неподдерживаемое расширение файла: " + name);

@@ -23,14 +23,26 @@ public final class LogSourceResolver {
             throw new CliValidationException("Параметр --path обязателен и не может быть пустым");
         }
 
+        try {
+            return resolvePath(pathPattern);
+        } catch (IllegalArgumentException e) {
+            throw new CliValidationException("Некорректное значение --path: " + pathPattern, e);
+        }
+    }
+
+    private static List<LogSource> resolvePath(String pathPattern) {
         // 1. HTTP / HTTPS URL
         if (pathPattern.startsWith("http://") || pathPattern.startsWith("https://")) {
-            return List.of(new HttpLogSource(URI.create(pathPattern)));
+            var uri = URI.create(pathPattern);
+            if (uri.getHost() == null) {
+                throw new CliValidationException("URL должен содержать имя хоста: " + pathPattern);
+            }
+            return List.of(new HttpLogSource(uri));
         }
 
         // 2. Glob-маска
         if (pathPattern.contains("*") || pathPattern.contains("?") || pathPattern.contains("{")) {
-            return  resolveGlob(pathPattern);
+            return resolveGlob(pathPattern);
         }
 
         // 3. Одиночный локальный файл
@@ -53,14 +65,14 @@ public final class LogSourceResolver {
 
         try (Stream<Path> stream = Files.walk(baseDir)) {
             stream.filter(Files::isRegularFile)
-                    .filter(p -> {
-                        String name = p.getFileName().toString();
-                        return name.endsWith(".log") || name.endsWith(".txt");
-                    })
-                    .filter(p -> matcher.matches(p) || matcher.matches(baseDir.relativize(p)))
-                    .sorted()
-                    .forEach(p ->
-                            sources.add(new LocalFileLogSource(p))); // оборачиваем каждый путь в LocalFileLogSource
+                .filter(p -> {
+                    String name = p.getFileName().toString();
+                    return name.endsWith(".log") || name.endsWith(".txt");
+                })
+                .filter(p -> matcher.matches(p) || matcher.matches(baseDir.relativize(p)))
+                .sorted()
+                .forEach(p ->
+                    sources.add(new LocalFileLogSource(p))); // оборачиваем каждый путь в LocalFileLogSource
         } catch (IOException e) {
             throw new CliValidationException("Ошибка обхода файловой системы по маске: " + globPattern, e);
         }
