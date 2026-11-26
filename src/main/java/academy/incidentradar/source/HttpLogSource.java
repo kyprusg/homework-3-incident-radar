@@ -24,9 +24,7 @@ public final class HttpLogSource implements LogSource {
 
     public HttpLogSource(URI uri) {
         this.uri = uri;
-        this.client = HttpClient.newBuilder()
-            .connectTimeout(CONNECT_TIMEOUT)
-            .build();
+        this.client = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
     }
 
     @Override
@@ -36,26 +34,21 @@ public final class HttpLogSource implements LogSource {
 
     @Override
     public BufferedReader openReader() throws IOException {
-        HttpRequest request = HttpRequest.newBuilder()
-            .uri(uri)
-            .timeout(REQUEST_TIMEOUT)
-            .GET()
-            .build();
+        HttpRequest request =
+                HttpRequest.newBuilder().uri(uri).timeout(REQUEST_TIMEOUT).GET().build();
         try {
-            HttpResponse<InputStream> response =
-                client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
             InputStream body = response.body();
 
             if (response.statusCode() != HTTP_OK) {
                 var error = new CliValidationException(
-                        String.format("URL '%s' вернул статус ошибки: %d", uri, response.statusCode()));
-                try{
+                        String.format("URL '%s' вернул статус oшибки: %d", uri, response.statusCode()));
+                try {
                     body.close();
-                }catch (IOException closeError) {
+                } catch (IOException closeError) {
                     error.addSuppressed(closeError);
                 }
                 throw error;
-
             }
             return new BufferedReader(new InputStreamReader(response.body(), StandardCharsets.UTF_8));
         } catch (InterruptedException e) {
