@@ -10,18 +10,23 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 
 /** Источник логов по протоколам HTTP/HTTPS */
 public final class HttpLogSource implements LogSource {
 
     private static final int HTTP_OK = 200;
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
 
     private final URI uri;
     private final HttpClient client;
 
     public HttpLogSource(URI uri) {
         this.uri = uri;
-        this.client = HttpClient.newHttpClient();
+        this.client = HttpClient.newBuilder()
+            .connectTimeout(CONNECT_TIMEOUT)
+            .build();
     }
 
     @Override
@@ -31,13 +36,26 @@ public final class HttpLogSource implements LogSource {
 
     @Override
     public BufferedReader openReader() throws IOException {
-        HttpRequest request = HttpRequest.newBuilder().uri(uri).GET().build();
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(uri)
+            .timeout(REQUEST_TIMEOUT)
+            .GET()
+            .build();
         try {
-            HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> response =
+                client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            InputStream body = response.body();
 
             if (response.statusCode() != HTTP_OK) {
-                throw new CliValidationException(
+                var error = new CliValidationException(
                         String.format("URL '%s' вернул статус ошибки: %d", uri, response.statusCode()));
+                try{
+                    body.close();
+                }catch (IOException closeError) {
+                    error.addSuppressed(closeError);
+                }
+                throw error;
+
             }
             return new BufferedReader(new InputStreamReader(response.body(), StandardCharsets.UTF_8));
         } catch (InterruptedException e) {
