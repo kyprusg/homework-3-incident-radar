@@ -52,7 +52,7 @@ public final class LogSourceResolver {
     // вспомогательный метод для поиска по glob-маске
     private static List<LogSource> resolveGlob(String globPattern) {
         String normalized = globPattern.replace('\\', '/');
-        int firstWildcard = findFirstWildcard(normalized);
+        int firstWildcard =     findFirstWildcard(normalized);
 
         final Path baseDir = findBaseDir(normalized, firstWildcard);
 

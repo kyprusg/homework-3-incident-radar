@@ -24,25 +24,41 @@ public final class LogParser {
     private LogParser() {}
 
     public static Optional<LogRecord> parse(String line) {
+        // LINE — шаблон строки NGINX. matcher связывает этот шаблон
+        // с конкретной строкой, которую мы сейчас разбираем.
         var match = LINE.matcher(line);
+
+        // matches() проверяет всю строку целиком.
+        // Если структура не совпала, возвращаем пустой результат.
         if (!match.matches()) {
             return Optional.empty();
         }
 
         try {
+            // Структура совпала, теперь можно достать поля по именам групп.
+            // Optional.of(...) говорит вызывающему коду, что запись разобрана.
             return Optional.of(new LogRecord(
-                    OffsetDateTime.parse(match.group("time"), TIMESTAMP),
-                    match.group("method"),
-                    match.group("resource"),
-                    match.group("protocol"),
-                    Integer.parseInt(match.group("status")),
-                    Long.parseLong(match.group("bytes")),
-                    new LogRecord.Details(
-                            match.group("address"),
-                            match.group("user"),
-                            match.group("referer"),
-                            match.group("agent"))));
+                // Превращаем текст даты в дату и время со смещением из лога.
+                OffsetDateTime.parse(match.group("time"), TIMESTAMP),
+
+                // Эти три части запроса регулярное выражение уже разделило.
+                match.group("method"),
+                match.group("resource"),
+                match.group("protocol"),
+
+                // Код ответа и размер нужны как числа для подсчёта статистики.
+                Integer.parseInt(match.group("status")),
+                Long.parseLong(match.group("bytes")),
+
+                // Собираем остальные поля, которые достали из строки.
+                new LogRecord.Details(
+                    match.group("address"),
+                    match.group("user"),
+                    match.group("referer"),
+                    match.group("agent"))));
         } catch (DateTimeParseException | NumberFormatException ignored) {
+            // Строка может выглядеть правильно, но содержать 30 февраля
+            // или число, которое не помещается в long. Считаем её битой.
             return Optional.empty();
         }
     }

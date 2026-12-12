@@ -1,6 +1,6 @@
 package academy.incidentradar.report;
 
-final class MarkdownReportFormatter {
+final class     MarkdownReportFormatter {
 
     private MarkdownReportFormatter() {}
 

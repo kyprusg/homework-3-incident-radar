@@ -24,7 +24,7 @@ public record ReportData(
     /** Преобразует источники и результат анализа в данные отчёта. */
     public static ReportData from(List<LogSource> sources, LogStatistics statistics) {
         var files = sources.stream().map(LogSource::name).toList();
-        var codes = statistics.responseCodes().entrySet().stream()
+        var codes = statistics.responseCodes().entrySet().stream()//получает пары из карты статусов(200->2,404->1)
                 .sorted(Map.Entry.comparingByKey())
                 .map(entry -> new ResponseCode(entry.getKey(), entry.getValue()))
                 .toList();

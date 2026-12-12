@@ -31,8 +31,10 @@ public final class HttpLogSource implements LogSource {
 
     @Override
     public BufferedReader openReader() throws IOException {
-        HttpRequest request = HttpRequest.newBuilder().uri(uri).GET().build();
+        HttpRequest request = HttpRequest.newBuilder().uri(uri).GET().build();//собирает описание запроса
         try {
+            // Отправляем HTTP-запрос и получаем тело ответа как поток байтов,
+            // чтобы читать лог постепенно, не загружая его целиком в память.
             HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
 
             if (response.statusCode() != HTTP_OK) {

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 
 final class JsonReportFormatter {
 
+    //объект который знает как преобразовывать данные в JSON
     private static final ObjectWriter JSON = JsonMapper.builder().build().writerWithDefaultPrettyPrinter();
 
     private JsonReportFormatter() {}
